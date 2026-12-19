@@ -262,7 +262,7 @@ function initBgm() {
 
   let audio = null;
   try {
-    audio = new Audio("audio/bgm.mp3");
+    audio = document.getElementById("bgm-audio") || new Audio("audio/bgm.mp3");
     audio.loop = true;
     audio.preload = "auto";
     audio.volume = 0.5;

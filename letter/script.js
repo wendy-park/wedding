@@ -383,9 +383,9 @@
     var muteIcon = $('bgm-mute-icon');
     if (!toggle) return;
 
-    var audio = null, playing = false, pending = false, muted = false;
+    var audio = $('bgm-audio'), playing = false, pending = false, muted = false;
     try {
-      audio = new Audio('../audio/bgm.mp3');
+      if (!audio) audio = new Audio('../audio/bgm.mp3');
       audio.loop = true;
       audio.preload = 'auto';
       audio.volume = 0.5;
