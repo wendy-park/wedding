@@ -986,3 +986,58 @@ body {
   transform: translateX(-50%) translateY(0);
   opacity: 1;
 }
+
+/* ============================================================
+   BGM FLOATING TOGGLE
+   ============================================================ */
+.bgm-float {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  right: max(14px, calc((100vw - 430px) / 2 + 14px));
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--gold-light);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--gold-dark);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1500;
+  -webkit-tap-highlight-color: transparent;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.bgm-float:active {
+  transform: scale(0.92);
+}
+
+.bgm-float-icon {
+  display: block;
+  font-size: 20px;
+  line-height: 1;
+  opacity: 0.65;
+  transition: opacity 0.2s ease;
+}
+
+.bgm-float.playing {
+  background: var(--gold-dark);
+  border-color: var(--gold-dark);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-float);
+}
+
+.bgm-float.playing .bgm-float-icon {
+  opacity: 1;
+  animation: bgmFloatPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes bgmFloatPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}

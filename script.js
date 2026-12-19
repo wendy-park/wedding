@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initAccordions();
   initGallery();
   initModals();
+  initBgm();
 });
 
 // 1. 설정 데이터 반영
@@ -251,6 +252,101 @@ function copyPageLink() {
   } else {
     showToast("청첩장 링크가 복사되었습니다.");
   }
+}
+
+// 6. 배경음악(BGM) 플로팅 토글
+function initBgm() {
+  const toggle = document.getElementById("bgm-toggle");
+  if (!toggle) return;
+  const icon = document.getElementById("bgm-float-icon");
+
+  let audio = null;
+  try {
+    audio = new Audio("audio/bgm.mp3");
+    audio.loop = true;
+    audio.preload = "auto";
+    audio.volume = 0.5;
+  } catch (e) {
+    audio = null;
+  }
+  if (!audio) return;
+
+  let playing = false;
+  let pending = false;
+  let userStopped = false; // 사용자가 BGM 버튼으로 직접 끈 경우 첫 클릭 자동재생을 막는다
+
+  function setPlayingUI() {
+    playing = true;
+    pending = false;
+    toggle.classList.add("playing");
+    toggle.setAttribute("aria-pressed", "true");
+    toggle.setAttribute("aria-label", "배경음악 정지");
+    if (icon) icon.textContent = "♫";
+  }
+
+  function setPausedUI() {
+    playing = false;
+    pending = false;
+    toggle.classList.remove("playing");
+    toggle.setAttribute("aria-pressed", "false");
+    toggle.setAttribute("aria-label", "배경음악 재생");
+    if (icon) icon.textContent = "♪";
+  }
+
+  function play(announce) {
+    if (playing || pending) return;
+    pending = true;
+    try {
+      const p = audio.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          setPlayingUI();
+          if (announce) showToast("배경음악을 재생합니다.");
+        }, () => {
+          setPausedUI();
+        });
+      } else {
+        setPlayingUI();
+        if (announce) showToast("배경음악을 재생합니다.");
+      }
+    } catch (e) {
+      setPausedUI();
+    }
+  }
+
+  function pause() {
+    try { audio.pause(); } catch (e) {}
+    setPausedUI();
+  }
+
+  function tryAutoplay() {
+    if (!playing && !pending && !userStopped) play(false);
+  }
+
+  function onFirstGesture(e) {
+    // BGM 버튼 자체를 누른 경우는 버튼 핸들러가 처리하므로 자동재생을 건너뛴다
+    if (e && e.target && e.target.closest && e.target.closest("#bgm-toggle")) return;
+    document.removeEventListener("click", onFirstGesture, true);
+    document.removeEventListener("touchstart", onFirstGesture, true);
+    tryAutoplay();
+  }
+
+  setPausedUI();
+
+  toggle.addEventListener("click", () => {
+    if (playing || pending) {
+      userStopped = true;
+      pause();
+    } else {
+      userStopped = false;
+      play(true);
+    }
+  });
+
+  // 페이지 진입 시 자동재생 시도 → 브라우저 정책으로 차단되면 첫 클릭/터치에서 재생
+  tryAutoplay();
+  document.addEventListener("click", onFirstGesture, true);
+  document.addEventListener("touchstart", onFirstGesture, { capture: true, passive: true });
 }
 
 // 토스트 메시지

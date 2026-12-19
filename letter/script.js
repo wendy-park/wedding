@@ -352,6 +352,8 @@
   }
 
   /* ────────── 편지 봉투 오픈 애니메이션 ────────── */
+  var bgmController = null;
+
   function initEnvelope() {
     var scene = $('envelope-scene');
     if (!scene) return;
@@ -363,12 +365,17 @@
     }
     // 첫 화면 진입 시 자연스럽게 열림
     setTimeout(open, 700);
-    document.addEventListener('click', open, { once: true });
+    // 봉투를 여는 클릭에서 배경음악 재생 시작 (자동재생 정책으로 막히면 조용히 무시)
+    document.addEventListener('click', function () {
+      open();
+      if (bgmController && bgmController.playFromGesture) bgmController.playFromGesture();
+    }, { once: true });
   }
 
-  /* ────────── BGM (Web Audio 감성 로맨틱 루프) ──────────
-     - 브라우저토플레이 정책 준수: 반드시 사용자 터치/클릭 이후에 시작
-     - 파일 없이 Web Audio로 잔잔한 피아노 아르페지오 + 패드 생성 */
+  /* ────────── BGM (audio/bgm.mp3 루프 재생) ──────────
+     - ../audio/bgm.mp3 를 <audio> 요소로 loop 재생
+     - 브라우저 자동재생 정책 준수: 봉투를 여는 클릭 이후에 시작
+     - 재생이 차단되면 조용히 예외를 삼키고 버튼만 일시정지 상태로 유지 */
   function initBgm() {
     var toggle = $('bgm-toggle');
     var muteBtn = $('bgm-mute');
@@ -376,99 +383,80 @@
     var muteIcon = $('bgm-mute-icon');
     if (!toggle) return;
 
-    var ctx = null, master = null, muted = false, playing = false, timer = null, step = 0;
+    var audio = null, playing = false, pending = false, muted = false;
+    try {
+      audio = new Audio('../audio/bgm.mp3');
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = 0.5;
+    } catch (e) { audio = null; }
 
-    // 잔잔한 진행: C - G/B - Am - F (C Major, 느린 아르페지오)
-    var CHORDS = [
-      [261.63, 329.63, 392.00, 523.25],   // C
-      [246.94, 293.66, 392.00, 493.88],   // G/B
-      [220.00, 261.63, 329.63, 440.00],   // Am
-      [174.61, 261.63, 349.23, 523.25]    // F
-    ];
-    var NOTE_LEN = 1.05;   // 한 음 길이(초)
-    var STEP_LEN = 0.62;   // 아르페지오 스텝(초)
-
-    function ensureCtx() {
-      if (ctx) return true;
-      try {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return false;
-        ctx = new AC();
-        master = ctx.createGain();
-        master.gain.value = 0.5;
-        master.connect(ctx.destination);
-        return true;
-      } catch (e) { ctx = null; return false; }
-    }
-
-    function note(freq, when, len, gainVal, type) {
-      try {
-        var osc = ctx.createOscillator();
-        var g = ctx.createGain();
-        osc.type = type || 'sine';
-        osc.frequency.value = freq;
-        g.gain.setValueAtTime(0.0001, when);
-        g.gain.exponentialRampToValueAtTime(gainVal, when + 0.04);
-        g.gain.exponentialRampToValueAtTime(0.0001, when + len);
-        osc.connect(g);
-        g.connect(master);
-        osc.start(when);
-        osc.stop(when + len + 0.05);
-      } catch (e) { /* 개별 음 실패는 무시 */ }
-    }
-
-    function scheduleStep() {
-      try {
-        if (!ctx) return;
-        var chord = CHORDS[Math.floor(step / 8) % CHORDS.length];
-        var idx = step % 8;
-        var pattern = [0, 1, 2, 3, 2, 1, 2, 3];
-        var t = ctx.currentTime + 0.05;
-        note(chord[pattern[idx]], t, NOTE_LEN, 0.16, 'sine');
-        if (idx === 0) { // 마디마다 부드러운 베이스 패드
-          note(chord[0] / 2, t, STEP_LEN * 8, 0.10, 'triangle');
-        }
-        step++;
-      } catch (e) { /* 무시 */ }
-    }
-
-    function start() {
-      if (!ensureCtx()) { showToast('이 브라우저에서는 배경음악을 지원하지 않아요 🥲'); return; }
-      if (ctx.state === 'suspended' && ctx.resume) { ctx.resume().catch(function () {}); }
+    function setPlayingUI() {
       playing = true;
-      step = 0;
-      scheduleStep();
-      timer = setInterval(scheduleStep, STEP_LEN * 1000);
+      pending = false;
       toggle.classList.add('playing');
       toggle.setAttribute('aria-pressed', 'true');
+      toggle.setAttribute('aria-label', '음악 정지');
       if (icon) icon.textContent = '🎧';
-      showToast('BGM을 재생할게요 ♬');
+    }
+
+    function setPausedUI() {
+      playing = false;
+      pending = false;
+      toggle.classList.remove('playing');
+      toggle.setAttribute('aria-pressed', 'false');
+      toggle.setAttribute('aria-label', '음악 재생');
+      if (icon) icon.textContent = '🎧';
+    }
+
+    function start(announce) {
+      if (!audio || playing || pending) return;
+      pending = true;
+      try {
+        var p = audio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(function () {
+            setPlayingUI();
+            if (announce) showToast('BGM을 재생할게요 ♬');
+          }, function () {
+            setPausedUI();
+          });
+        } else {
+          setPlayingUI();
+          if (announce) showToast('BGM을 재생할게요 ♬');
+        }
+      } catch (e) {
+        setPausedUI();
+      }
     }
 
     function stop() {
-      playing = false;
-      if (timer) { clearInterval(timer); timer = null; }
-      try { if (ctx && ctx.suspend) ctx.suspend().catch(function () {}); } catch (e) {}
-      toggle.classList.remove('playing');
-      toggle.setAttribute('aria-pressed', 'false');
-      if (icon) icon.textContent = '🎧';
+      try { if (audio) audio.pause(); } catch (e) {}
+      setPausedUI();
     }
 
+    setPausedUI();
+
     toggle.addEventListener('click', function () {
-      if (!ensureCtx()) return;
-      if (ctx.state === 'suspended' && ctx.resume) { ctx.resume().catch(function () {}); }
-      if (playing) { stop(); } else { start(); }
+      if (!audio) return;
+      if (playing || pending) { stop(); } else { start(true); }
     });
 
     if (muteBtn) {
       muteBtn.addEventListener('click', function () {
-        if (!ensureCtx()) return;
+        if (!audio) return;
         muted = !muted;
-        try { master.gain.value = muted ? 0 : 0.5; } catch (e) {}
+        try { audio.muted = muted; } catch (e) {}
         if (muteIcon) muteIcon.textContent = muted ? '🔇' : '🔈';
         muteBtn.setAttribute('aria-label', muted ? '음소거 해제' : '음소거');
       });
     }
+
+    bgmController = {
+      playFromGesture: function () {
+        if (!playing && !pending) start(false);
+      }
+    };
   }
 
   /* ────────── 실행 ────────── */
