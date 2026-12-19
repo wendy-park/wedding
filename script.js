@@ -263,13 +263,3 @@ function showToast(msg) {
     toast.classList.remove("show");
   }, 2200);
 }
-
-// RSVP 폼 제출
-function handleRSVP(e) {
-  e.preventDefault();
-  const nameInput = document.getElementById("rsvp-name");
-  const name = nameInput ? nameInput.value : "하객";
-  showToast(`${name} 님의 참석 여부가 전달되었습니다. 감사합니다!`);
-  const form = document.getElementById("rsvp-form");
-  if (form) form.reset();
-}

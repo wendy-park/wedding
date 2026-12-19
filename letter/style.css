@@ -442,7 +442,7 @@ body {
 
 /* ══════════ 섹션 6 · 방명록 ══════════ */
 .sec-guest { background: linear-gradient(180deg, var(--cream-deep), var(--cream)); }
-.guest-form, .rsvp-panel form {
+.guest-form {
   background: var(--paper);
   border: 1px solid var(--brown-line);
   border-radius: 16px;
@@ -538,33 +538,6 @@ body {
   text-align: center;
   margin-top: 22px;
 }
-
-/* ══════════ 섹션 7 · RSVP ══════════ */
-.sec-rsvp { text-align: center; }
-.rsvp-panel { margin-top: 18px; text-align: left; animation: card-in 0.35s ease; }
-.chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.chip { position: relative; flex: 1 1 0; min-width: 96px; cursor: pointer; }
-.chip input { position: absolute; opacity: 0; pointer-events: none; }
-.chip span {
-  display: block;
-  font-family: var(--font-gaegu);
-  font-size: 15.5px;
-  text-align: center;
-  padding: 10px 8px;
-  background: var(--cream);
-  border: 1px solid var(--brown-line);
-  border-radius: 999px;
-  color: var(--ink-soft);
-  transition: all 0.2s ease;
-  word-break: keep-all;
-}
-.chip input:checked + span {
-  background: var(--pink-soft);
-  border-color: var(--pink);
-  color: var(--ink);
-  font-weight: 700;
-}
-.chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(232, 162, 174, 0.3); }
 
 /* ══════════ 섹션 8 · 오시는 길 & 계좌 ══════════ */
 .map-card {

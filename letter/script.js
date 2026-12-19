@@ -10,7 +10,6 @@
   var TARGET_MS = new Date(TARGET.y + '-' + pad(TARGET.m) + '-' + pad(TARGET.d) + 'T' + pad(TARGET.h) + ':' + pad(TARGET.min) + ':00+09:00').getTime();
 
   var LS_GUEST = 'letter.guestbook.v1';
-  var LS_RSVP = 'letter.rsvp.v1';
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -310,48 +309,6 @@
     render();
   }
 
-  /* ────────── RSVP ────────── */
-  function initRsvp() {
-    var openBtn = $('rsvp-open');
-    var panel = $('rsvp-panel');
-    var form = $('rsvp-form');
-    if (openBtn && panel) {
-      openBtn.addEventListener('click', function () {
-        panel.hidden = !panel.hidden;
-        openBtn.textContent = panel.hidden ? '참석 여부 전달하기 💐' : '접어두기 🙌';
-        if (!panel.hidden && panel.scrollIntoView) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
-    }
-    if (!form) return;
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var nameEl = $('rsvp-name'), countEl = $('rsvp-count'), phoneEl = $('rsvp-phone');
-      if (!nameEl) return;
-      var name = (nameEl.value || '').trim();
-      if (!name) { showToast('성함을 입력해 주세요 🙏'); if (nameEl.focus) nameEl.focus(); return; }
-      var val = function (nm) {
-        var el = form.querySelector('input[name="' + nm + '"]:checked');
-        return el ? el.value : '';
-      };
-      var entry = {
-        id: Date.now(),
-        name: name,
-        attend: val('attend') || '참석',
-        side: val('side') || '신랑측',
-        meal: val('meal') || '식사 예정',
-        count: countEl && countEl.value ? String(parseInt(countEl.value, 10) || 0) : '0',
-        phone: phoneEl && phoneEl.value ? phoneEl.value.trim() : '',
-        date: new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })
-      };
-      var items = readLS(LS_RSVP, []);
-      if (!Array.isArray(items)) items = [];
-      items.push(entry);
-      writeLS(LS_RSVP, items);
-      form.reset();
-      showToast(entry.name + '님, 전송 완료되었어요! 감사합니다 💕');
-    });
-  }
-
   /* ────────── 오시는 길 & 계좌 복사 ────────── */
   function initLocation() {
     var links = {
@@ -524,7 +481,6 @@
     safe('calendar', initCalendar);
     safe('countdown', initCountdown);
     safe('guestbook', initGuestbook);
-    safe('rsvp', initRsvp);
     safe('location', initLocation);
     safe('share', initShare);
   }

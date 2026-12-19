@@ -140,54 +140,6 @@
       <p class="guest-empty" id="guest-empty" hidden>가장 먼저 축하의 마음을 남겨보세요 🌷</p>
     </section>
 
-    <!-- ══════════ 섹션 7 · RSVP ══════════ -->
-    <section class="sec sec-rsvp">
-      <p class="sec-sub-eng">RSVP</p>
-      <h2 class="sec-title handwrite">소중한 만남을 세심하게 준비하는 간편한 방법</h2>
-      <button type="button" class="btn btn-primary btn-block" id="rsvp-open">참석 여부 전달하기 💐</button>
-      <div class="rsvp-panel" id="rsvp-panel" hidden>
-        <form id="rsvp-form" novalidate>
-          <div class="field">
-            <label>참석 여부</label>
-            <div class="chip-row" id="rsvp-attend">
-              <label class="chip"><input type="radio" name="attend" value="참석" checked /><span>참석합니다 🎉</span></label>
-              <label class="chip"><input type="radio" name="attend" value="불참" /><span>불참합니다 🙏</span></label>
-            </div>
-          </div>
-          <div class="field">
-            <label>신랑 · 신부측</label>
-            <div class="chip-row">
-              <label class="chip"><input type="radio" name="side" value="신랑측" checked /><span>신랑측</span></label>
-              <label class="chip"><input type="radio" name="side" value="신부측" /><span>신부측</span></label>
-            </div>
-          </div>
-          <div class="field">
-            <label>식사 예정</label>
-            <div class="chip-row">
-              <label class="chip"><input type="radio" name="meal" value="식사 예정" checked /><span>식사 예정 🍽️</span></label>
-              <label class="chip"><input type="radio" name="meal" value="식사 안함" /><span>식사 안함</span></label>
-            </div>
-          </div>
-          <div class="field-row">
-            <div class="field">
-              <label for="rsvp-name">성함</label>
-              <input type="text" id="rsvp-name" maxlength="20" placeholder="성함" />
-            </div>
-            <div class="field">
-              <label for="rsvp-count">동행 인원</label>
-              <input type="number" id="rsvp-count" min="0" max="20" value="0" inputmode="numeric" />
-            </div>
-          </div>
-          <div class="field">
-            <label for="rsvp-phone">연락처</label>
-            <input type="tel" id="rsvp-phone" maxlength="15" placeholder="010-0000-0000" />
-          </div>
-          <button type="submit" class="btn btn-primary btn-block">전송하기</button>
-          <p class="field-note">응답은 신랑 · 신부에게 전달되며, 본 브라우저에도 저장됩니다.</p>
-        </form>
-      </div>
-    </section>
-
     <!-- ══════════ 섹션 8 · 오시는 길 & 계좌번호 ══════════ -->
     <section class="sec sec-map">
       <p class="sec-sub-eng">LOCATION</p>
@@ -264,6 +216,6 @@
   <!-- 토스트 -->
   <div class="toast" id="toast" aria-live="polite" hidden></div>
 
-  <script src="script.js?v=2" defer></script>
+  <script src="script.js?v=3" defer></script>
 </body>
 </html>
